@@ -1,0 +1,76 @@
+# ───────────────────────────────────────────────────────────
+#  Secrets policy
+#
+#  SAFE to commit (intentionally NOT ignored):
+#    .sops.yaml          - sops config, contains only public recipients
+#    secrets/*.yaml      - sops-ENCRYPTED values (ENC[AES256_GCM,...])
+#
+#  NEVER commit:
+#    - the age/GPG PRIVATE key (that's what decrypts everything)
+#    - any PLAINTEXT secret, credential, or token
+#
+#  Reminder: .gitignore only stops UNTRACKED files. If a file is
+#  already tracked, you must `git rm --cached <file>` to untrack it.
+# ───────────────────────────────────────────────────────────
+
+# --- Plaintext credential files ---------------------------
+secrets/smb-credentials
+secrets/*-credentials
+secrets/*.plain
+secrets/*.txt
+secrets/*.env
+*credentials*
+*.secret
+.env
+.env.*
+# sops-encrypted yaml is safe - re-allow it
+!secrets/*.yaml
+!.sops.yaml
+
+# --- age / sops private keys ------------------------------
+key.txt
+keys.txt
+*.agekey
+age*.key
+sops-key*
+**/sops/age/keys.txt
+
+# --- SSH / TLS / PGP private keys -------------------------
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.pem
+*.p12
+*.pfx
+*.key
+*-private.key
+*_private_key*
+privkey*
+*.gpg
+*.asc
+# public keys are fine
+!*.pub
+
+# --- decrypted / plaintext scratch ------------------------
+*.dec
+*.decrypted
+*.plaintext
+
+# --- Nix build artifacts ----------------------------------
+result
+result-*
+.direnv/
+
+# --- editor / backup noise --------------------------------
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# --- OS noise ---------------------------------------------
+.DS_Store
+Thumbs.db

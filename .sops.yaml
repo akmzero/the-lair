@@ -1,0 +1,9 @@
+keys:
+  - &host age1368m4ezyjvzxqs76y6x44lelrjswmadzgrekc8agrzycq9n4k9jqdsr4n6
+  - &lurker age16tarv2hgvukmyvlcr5jtnxyqpmkv6an878nta57yksmnmcg874rq888h9z
+creation_rules:
+  - path_regex: secrets/*
+    key_groups:
+      - age:
+        - *host
+        - *lurker
