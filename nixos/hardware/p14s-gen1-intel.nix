@@ -115,19 +115,4 @@
       LIBVA_DRIVER_NAME = "iHD";   # Intel media driver for video decode
     };
   };
-
-  # Extra boot-menu entry "battery-saver": NVIDIA switched off completely.
-  # Pick it when you're on battery and don't need the P520.
-  specialisation.battery-saver.configuration = {
-    system.nixos.tags = [ "battery-saver" ];
-    imports = [
-      nixos-hardware.nixosModules.common-gpu-nvidia-disable
-    ];
-    hardware.nvidia = {
-      prime.offload.enable = lib.mkForce false;
-      prime.offload.enableOffloadCmd = lib.mkForce false;
-      powerManagement.enable = lib.mkForce false;
-    };
-    services.xserver.videoDrivers = lib.mkForce [ "modesetting" ];
-  };
 }
