@@ -1,9 +1,11 @@
 keys:
-  - &host age1368m4ezyjvzxqs76y6x44lelrjswmadzgrekc8agrzycq9n4k9jqdsr4n6
+  - &nomad age1368m4ezyjvzxqs76y6x44lelrjswmadzgrekc8agrzycq9n4k9jqdsr4n6
   - &lurker age16tarv2hgvukmyvlcr5jtnxyqpmkv6an878nta57yksmnmcg874rq888h9z
+  - &weevil age15sm7p78yaspp5cftksgxhtpz2cfg5h6h550l7uv4sg702fnrnq2qlsrsgl
 creation_rules:
   - path_regex: secrets/*
     key_groups:
       - age:
-        - *host
+        - *nomad
         - *lurker
+        - *weevil

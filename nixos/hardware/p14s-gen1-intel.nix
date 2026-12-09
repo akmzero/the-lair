@@ -7,7 +7,7 @@
 #  Pascal GP108 at the same PCI address), so we start from that and add
 #  what's specific to this laptop here.
 #
-#  Disk/hostname stay in hosts/<name>/default.nix.
+#  Imported by hosts/nomad and hosts/lurker. Disk/hostname stay there.
 # ─────────────────────────────────────────────────────────────
 { config, lib, pkgs, nixos-hardware, ... }:
 
@@ -16,21 +16,17 @@
     # Comet Lake CPU + Intel GPU (i915, GuC/HuC, VA-API), ThinkPad
     # trackpoint, laptop + SSD defaults (fstrim), microcode.
     nixos-hardware.nixosModules.lenovo-thinkpad-t14-intel-gen1
+    # Wi-Fi/Bluetooth power tweaks (shared with weevil).
+    ./intel-ax201.nix
   ];
 
   boot = {
     # 6.12 is a long-term-support kernel.
     kernelPackages = pkgs.linuxPackages_6_12;
-    kernelModules = [
-      "btusb"
-    ];
-    kernelParams = lib.mkMerge [
-      [ "btusb.enable_autosuspend=0" ]
-      # The nixos-hardware T14 profile sets acpi_backlight=native; on this
-      # panel "video" gives the full brightness range. The kernel uses the
-      # last value given, so put ours at the end.
-      (lib.mkAfter [ "acpi_backlight=video" ])
-    ];
+    # The nixos-hardware T14 profile sets acpi_backlight=native; on this
+    # panel "video" gives the full brightness range. The kernel uses the
+    # last value given, so put ours at the end.
+    kernelParams = lib.mkAfter [ "acpi_backlight=video" ];
     blacklistedKernelModules = [
       "nouveau"   # the proprietary NVIDIA driver is used instead
     ];
@@ -42,13 +38,9 @@
       ];
       # i915 in initrd is added by nixos-hardware (common/gpu/intel).
     };
-    # Intel AX201 Wi-Fi: keep the radio from changing power states, which
-    # disrupts Bluetooth audio on this card.
+    # Use the SOF audio driver directly; auto-detection crashed on lurker
+    # (no sound).
     extraModprobeConfig = ''
-      options iwlwifi power_save=0
-      options iwlwifi uapsd_disable=1
-      options iwlwifi d0i3_disable=1
-      options iwlmvm power_scheme=1
       options snd-intel-dspcfg dsp_driver=3
     '';
   };
@@ -68,11 +60,6 @@
       "modesetting"
       "nvidia"
     ];
-    udev.extraRules = ''
-      # Keep the Intel Bluetooth controller from autosuspending (drops audio).
-      ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="0026", TEST=="power/control", ATTR{power/control}="on"
-      ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="0029", TEST=="power/control", ATTR{power/control}="on"
-    '';
   };
 
   hardware = {

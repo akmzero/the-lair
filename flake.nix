@@ -65,6 +65,7 @@
         inherit pkgs nixpak; 
       };
 
+      # Each hosts/<name>/default.nix imports its own hardware module.
       mkLaptop = { host, username, homeStateVersion }: nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {
@@ -77,7 +78,6 @@
           ./nixos/remote-builder.nix
           sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
-          ./nixos/hardware/p14s-gen1-intel.nix
           {
             home-manager = {
               useUserPackages = true;
@@ -109,6 +109,11 @@
         lurker = mkLaptop {
           host = "lurker";
           username = "lurker";
+          homeStateVersion = "26.05";
+        };
+        weevil = mkLaptop {
+          host = "weevil";
+          username = "weevil";
           homeStateVersion = "26.05";
         };
 

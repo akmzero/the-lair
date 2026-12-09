@@ -3,6 +3,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ../../nixos/hardware/p14s-gen1-intel.nix
   ];
 
   networking = {
