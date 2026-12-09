@@ -318,6 +318,7 @@ in
       shellAliases = {
         rebuild = "sudo nixos-rebuild switch --flake ~/nixos#$(hostname | sed s/^the-//)";
         deploy-builder = "nixos-rebuild switch --flake ~/nixos#builder --target-host nomad@the-builder --build-host nomad@the-builder --sudo --ask-sudo-password";
+        gc-roots = "nix-store --gc --print-roots 2>/dev/null | sed -E 's/^\"?([^\"]*)\"? -> .*$/\\1/' | grep -E '/result(-[^/]*)?$|/\\.direnv/' | sort -u";
       };
     };
     ssh = {

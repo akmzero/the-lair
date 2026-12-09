@@ -120,7 +120,7 @@
       cores = 0;
     };
     gc = {
-      automatic = true;
+      automatic = false;   # manual cleanup only (nix-collect-garbage)
     };
   };
 
