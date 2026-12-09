@@ -76,6 +76,7 @@
           ./nixos/configuration.nix
           ./hosts/${host}
           ./nixos/remote-builder.nix
+          ./nixos/luks.nix
           sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           {
