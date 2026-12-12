@@ -46,7 +46,8 @@
         config.allowUnfree = true;
       };
 
-      # Each hosts/<name>/default.nix imports its own hardware module.
+      # A laptop = the shared system config (nixos/) + its own hosts/<host>/
+      # folder + the shared user config (home/) for its user.
       mkLaptop = { host, username, homeStateVersion }: nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {
@@ -54,11 +55,8 @@
           inherit username nixos-hardware;
         };
         modules = [
-          ./nixos/configuration.nix
+          ./nixos
           ./hosts/${host}
-          ./nixos/remote-builder.nix
-          ./nixos/luks.nix
-          ./nixos/ssh-tmux.nix
           sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           {
@@ -72,7 +70,7 @@
                 hyprcap = hyprcap.packages.${system}.default;
               };
               users = {
-                ${username} = import ./home/home.nix;
+                ${username} = import ./home;
               };
             };
           }
@@ -97,9 +95,11 @@
           homeStateVersion = "26.05";
         };
 
+        # The build server (Proxmox VM): its own config plus the few shared files.
         builder = nixpkgs.lib.nixosSystem {
           inherit system;
           modules = [
+            ./nixos/common.nix
             ./hosts/builder
             ./nixos/ssh-tmux.nix
           ];
