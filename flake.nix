@@ -77,6 +77,7 @@
           ./hosts/${host}
           ./nixos/remote-builder.nix
           ./nixos/luks.nix
+          ./nixos/ssh-tmux.nix
           sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           {
@@ -122,6 +123,7 @@
           inherit system;
           modules = [
             ./hosts/builder
+            ./nixos/ssh-tmux.nix
           ];
         };
       };
