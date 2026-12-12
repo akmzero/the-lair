@@ -1,15 +1,6 @@
 { config, lib, pkgs, pkgs-unstable, username, ... }:
 
 {
-  systemd = {
-    services = {
-      #fprintd = { # https://wiki.nixos.org/wiki/Fingerprint_scanner
-      #  wantedBy = [ "multi-user.target" ];
-      #  serviceConfig.Type = "simple";
-      #  enable = true;
-      #};
-    };
-  };
   qt = {
     enable = true;
     platformTheme = "kde";
@@ -22,7 +13,6 @@
     loader = {
       systemd-boot = {
         enable = true;
-        #configurationLimit = 3;
       };
       efi = {
         canTouchEfiVariables = true;
@@ -40,16 +30,9 @@
   sops = {
     age.keyFile = "/var/lib/sops-nix/key.txt";
 
-    secrets."smb_username".sopsFile = ../secrets/smb.yaml;
-    secrets."smb_password".sopsFile = ../secrets/smb.yaml;
-
-    templates."smb-credentials".content = ''
-      username=${config.sops.placeholder.smb_username}
-      password=${config.sops.placeholder.smb_password}
-    '';
     # Home Wi-Fi names, one per line (used by the Tailscale routes script below).
-    # Encrypted so they aren't published; only set up once secrets/network.yaml exists.
-    secrets."home_ssids" = lib.mkIf (builtins.pathExists ../secrets/network.yaml) {
+    # Encrypted so they aren't published.
+    secrets."home_ssids" = {
       sopsFile = ../secrets/network.yaml;
     };
   };
@@ -99,13 +82,9 @@
         "flakes"
       ];
       download-buffer-size = 1000000000; # 1Gb
-      #auto-optimise-store = true;
       substituters = [
         "https://cache.nixos.org"
         "https://nix-community.cachix.org"
-        "https://hyprland.cachix.org"
-      ];
-      trusted-substituters = [
         "https://hyprland.cachix.org"
       ];
       trusted-public-keys = [
@@ -155,7 +134,7 @@
         cups-brother-hll3230cdw
       ];
     };
-    pulseaudio = { # PulseAudio has been supersceded by PipeWire.
+    pulseaudio = { # PulseAudio has been superseded by PipeWire.
       enable = false;
     };
     pipewire = {
@@ -210,7 +189,6 @@
     tailscale = {
       enable = true;
       package = pkgs-unstable.tailscale;
-      #package = pkgs.tailscale.overrideAttrs { doCheck = false; };
       useRoutingFeatures = "client";
       port = 41641;
       extraSetFlags = [ "--ssh" ]; 
@@ -252,17 +230,6 @@
 
   i18n = {
     defaultLocale = "en_US.UTF-8";
-    extraLocaleSettings = {
-      LC_ADDRESS = "en_US.UTF-8";
-      LC_IDENTIFICATION = "en_US.UTF-8";
-      LC_MEASUREMENT = "en_US.UTF-8";
-      LC_MONETARY = "en_US.UTF-8";
-      LC_NAME = "en_US.UTF-8";
-      LC_NUMERIC = "en_US.UTF-8";
-      LC_PAPER = "en_US.UTF-8";
-      LC_TELEPHONE = "en_US.UTF-8";
-      LC_TIME = "en_US.UTF-8";
-    };
   };
 
   hardware = {
@@ -348,13 +315,7 @@
 
   nixpkgs = {
     config = {
-      android_sdk = {
-        accept_license = true;
-      };
       allowUnfree = true;
-      permittedInsecurePackages = [
-        "electron-39.8.10" # For Ferdium & Obsidian.
-      ];
     };
   };
   
@@ -362,7 +323,6 @@
   environment = {
     systemPackages = with pkgs; [
       git
-      #kitty
       xfwm4
       feh
       alacritty
@@ -371,16 +331,14 @@
       curl
       tmux
       nmap
-      util-linux # https://search.nixos.org/packages?channel=25.05&from=0&size=50&sort=relevance&type=packages&query=fdisk
+      util-linux # fdisk, lsblk, mount, etc.
       pciutils
       usbutils
       lshw
       bluez
-      #tailscale
       clinfo
       ffmpeg
       virtualgl
-      #glxinfo Renamed to 'mesa-demos'
       vulkan-tools
       wayland-utils
       gpu-viewer
@@ -389,34 +347,21 @@
       ncdu
       htop
       python3
-      #python313Packages.pyserial
-      #esptool
-      #espflash
       libvirt
       nfs-utils
       cifs-utils
       wsdd
       direnv
       libnfs
-      #s-tui
       wtype
       kdePackages.partitionmanager
       gparted
-      kdePackages.discover # For Flatpak or fwupd firmware update sevice
-      #rclone
-      #plasma5Packages.plasma-thunderbolt
+      kdePackages.discover # For Flatpak or fwupd firmware update service
       syncthing
       dig
       qemu
       nix-du
       duf
-      #lbry-desktop
-      #androidsdk-tools
-      #brpi-imager
-      #sweethome3d
-      #sweethome3d.TexturesLibraryEditor
-      #sweethome3d.FurnitureLibraryEditor
-      #stress-ng
       wineWow64Packages.stable
       winetricks
       dosbox
@@ -485,15 +430,10 @@
         41641 # Tailscale
       ];
       extraCommands = ''
-        #SMB
+        # SMB: let replies to NetBIOS name lookups back in (network browsing)
         iptables -t raw -A OUTPUT -p udp -m udp --dport 137 -j CT --helper netbios-ns
-        #Accept incoming multicast packets (for discovery or multicast services)
+        # Accept incoming multicast packets (device discovery)
         iptables -I INPUT -m pkttype --pkt-type multicast -j ACCEPT
-        # For KDE Connect: https://userbase.kde.org/KDEConnect#iptables
-        #iptables -I INPUT -i enp0s31f6 -p udp --dport 1714:1764 -m state --state NEW,ESTABLISHED -j ACCEPT
-        #iptables -I INPUT -i enp0s31f6 -p tcp --dport 1714:1764 -m state --state NEW,ESTABLISHED -j ACCEPT
-        #iptables -A OUTPUT -o enp0s31f6 -p udp --sport 1714:1764 -m state --state NEW,ESTABLISHED -j ACCEPT
-        #iptables -A OUTPUT -o enp0s31f6 -p tcp --sport 1714:1764 -m state --state NEW,ESTABLISHED -j ACCEPT
       '';
       trustedInterfaces = [
         "tailscale0"
@@ -501,12 +441,3 @@
     };
   };
 }
-
-  # Tailscale keys
-  # Create a secrets location for your tailscale auth keys.  Create a reusable key at
-  # https://login.tailscale.com/admin/settings/authkeys, save it in a file, and put that file in your secrets location
-  # If you're running an "Erase Your Darlings" setup, don't forget to persist your tailscale secrets location
-  #environment.etc."tailscale".source = "/persist/etc/tailscale/";
- 
- 
-  # source: https://docs.syncthing.net/users/firewall.html

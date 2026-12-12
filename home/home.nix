@@ -1,4 +1,4 @@
-{ lib, pkgs, pkgs-unstable, nixpaks, hyprcap, username, host, homeStateVersion, ... }:
+{ lib, pkgs, pkgs-unstable, hyprcap, username, host, homeStateVersion, ... }:
 
 let
   flake = "/home/${username}/nixos";
@@ -373,7 +373,7 @@ in
         "--enable-features=VaapiVideoDecoder,VaapiVideoEncoder"
       ];
       extensions = [
-        { id = "kefcfmgmlhmankjmnbijimhofdjekbop"; } # ChangeDetecion.io
+        { id = "kefcfmgmlhmankjmnbijimhofdjekbop"; } # ChangeDetection.io
         { id = "nngceckbapebfimnlniiiahkandclblb"; } # Bitwarden
         { id = "dphilobhebphkdjbpfohgikllaljmgbn"; } # SimpleLogin
         { id = "hmgpakheknboplhmlicfkkgjipfabmhp"; } # Privacy Payments
@@ -390,7 +390,6 @@ in
       package = pkgs-unstable.vscode;
       mutableExtensionsDir = false; 
       profiles.default = {
-        #extensions = with pkgs-unstable.vscode-extensions; [
         extensions = with pkgs.vscode-extensions; [
           ms-azuretools.vscode-docker
           ms-vscode-remote.remote-ssh
@@ -402,11 +401,8 @@ in
           ms-vscode-remote.remote-ssh-edit
           tailscale.vscode-tailscale
           redhat.ansible
-          #ms-azuretools.vscode-azureterraform
           ms-vscode.cpptools-extension-pack
           ms-azuretools.vscode-containers
-          #ms-vscode.remote-server
-          #hashicorp.terraform
         ];
       };
     };
@@ -490,16 +486,12 @@ in
     ghidra
     openscad
     gamescope
-    #zoom-us
-    #kon
     nixd
     gsettings-desktop-schemas
-    #glibm
     nixfmt
-    #teams-for-linux
     dbeaver-bin
     cheese
-    #Hyprland Shell Sofware
+    # Hyprland desktop tools
     fuzzel
     hyprlock
     hyprpolkitagent
@@ -518,11 +510,7 @@ in
     rustdesk-flutter
     ] ++ (with pkgs-unstable; [
       orca-slicer
-      #rustdesk-flutter
       trayscale
-    #]) ++ (with nixpaks; [
-      #brave
-      #ferdium
     ]) ++ [
       hyprcap
     ];

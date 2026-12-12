@@ -1,5 +1,5 @@
 {
-  description = "Flake-based NixOS + Home Manager + Nixpak setup";
+  description = "NixOS + Home Manager for my laptops and build server";
 
   inputs = {
     nixpkgs = {
@@ -19,14 +19,6 @@
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
     };
-    nixpak = {
-      url = "github:nixpak/nixpak";
-      inputs = {
-        nixpkgs = {
-          follows = "nixpkgs";
-        };
-      };
-    };
     sops-nix = {
       url = "github:mic92/sops-nix";
       inputs = {
@@ -45,24 +37,13 @@
     };
   };
 
-  outputs = { nixpkgs, nixpkgs-unstable, home-manager, nixpak, nixos-hardware, sops-nix, hyprcap, ... }:
+  outputs = { nixpkgs, nixpkgs-unstable, home-manager, nixos-hardware, sops-nix, hyprcap, ... }:
     let
       system = "x86_64-linux";
-
-      pkgs = import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
 
       pkgsUnstable = import nixpkgs-unstable {
         inherit system;
         config.allowUnfree = true;
-      };
-
-      lib = pkgs.lib;
-
-      nixpaks = import ./nixpaks { 
-        inherit pkgs nixpak; 
       };
 
       # Each hosts/<name>/default.nix imports its own hardware module.
@@ -85,12 +66,9 @@
               useUserPackages = true;
               useGlobalPkgs = true;
               backupFileExtension = "hm-backup";
-              sharedModules = [
-                sops-nix.homeManagerModules.sops
-              ];
               extraSpecialArgs = {
                 pkgs-unstable = pkgsUnstable;
-                inherit nixpaks username host homeStateVersion;
+                inherit username host homeStateVersion;
                 hyprcap = hyprcap.packages.${system}.default;
               };
               users = {
