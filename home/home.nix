@@ -520,7 +520,7 @@ in
       orca-slicer
       #rustdesk-flutter
       trayscale
-    ]) ++ (with nixpaks; [
+    #]) ++ (with nixpaks; [
       #brave
       #ferdium
     ]) ++ [
