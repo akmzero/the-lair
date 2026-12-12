@@ -94,6 +94,21 @@
     };
   };
 
+  # NixOS attaches NVIDIA's sleep steps only to plain suspend and hibernate.
+  # The lid and hypridle use suspend-then-hibernate, where the driver then
+  # refuses to suspend and the whole sleep is cancelled. Attach them there too.
+  # (Driver 595+ can do this by itself; the P520 is stuck on 580.)
+  systemd.services = {
+    nvidia-suspend = {
+      before = [ "systemd-suspend-then-hibernate.service" ];
+      requiredBy = [ "systemd-suspend-then-hibernate.service" ];
+    };
+    nvidia-resume = {
+      after = [ "systemd-suspend-then-hibernate.service" ];
+      requiredBy = [ "systemd-suspend-then-hibernate.service" ];
+    };
+  };
+
   environment = {
     systemPackages = with pkgs; [
       throttled
