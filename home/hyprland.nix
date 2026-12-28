@@ -45,6 +45,11 @@
           misc = {
             initial_workspace_tracking = 0;
           };
+          # Apps that always open floating. Super+V tiles a window again.
+          # Find an app's class with `hyprctl clients` while it's open.
+          windowrule = [
+            "match:class ^(firefox)$, float on"
+          ];
           bind = [
             "$mod, Return, exec, $terminal"
             "$mod, D, exec, $menu"
