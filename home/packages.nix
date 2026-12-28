@@ -56,6 +56,7 @@
     lutris
     networkmanager_dmenu
     rustdesk-flutter
+    android-tools
   ] ++ (with pkgs-unstable; [
     orca-slicer
     trayscale
