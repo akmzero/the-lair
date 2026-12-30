@@ -60,6 +60,7 @@
     esphome
     espflash
     esptool
+    rtabmap
   ] ++ (with pkgs-unstable; [
     orca-slicer
     trayscale
