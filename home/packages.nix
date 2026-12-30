@@ -59,6 +59,7 @@
     android-tools
     esphome
     espflash
+    esptool
   ] ++ (with pkgs-unstable; [
     orca-slicer
     trayscale
