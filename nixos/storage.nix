@@ -35,6 +35,19 @@
         "noatime"
       ];
     };
+    "/mnt/shares" = {
+      device = "nas:/mnt/blerg/shares";
+      fsType = "nfs";
+      options = [
+        "nfsvers=4.2"
+        "rw"
+        "nofail"
+        "x-systemd.automount"
+        "noauto"
+        "x-systemd.idle-timeout=600"
+        "noatime"
+      ];
+    };
   };
 
   services = {

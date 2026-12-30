@@ -57,6 +57,8 @@
     networkmanager_dmenu
     rustdesk-flutter
     android-tools
+    esphome
+    espflash
   ] ++ (with pkgs-unstable; [
     orca-slicer
     trayscale
