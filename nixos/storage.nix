@@ -1,9 +1,9 @@
 # ─────────────────────────────────────────────────────────────
-#  storage.nix: NAS shares (NFS), Syncthing, removable drives.
+#  storage.nix: NAS shares (NFS and SMB), Syncthing, removable drives.
 #
 #  The laptop's own disks are in hosts/<name>/hardware-configuration.nix.
 # ─────────────────────────────────────────────────────────────
-{ username, ... }:
+{ config, username, ... }:
 
 {
   # NAS shares: mounted on first access, unmounted after 10 idle minutes,
@@ -46,6 +46,21 @@
         "noauto"
         "x-systemd.idle-timeout=600"
         "noatime"
+      ];
+    };
+    # The whole NAS pool over SMB. The login is an encrypted secret:
+    # secrets/smb.yaml, declared in secrets.nix.
+    "/mnt/blerg" = {
+      device = "//nas/blerg";
+      fsType = "cifs";
+      options = [
+        "credentials=${config.sops.templates."smb-credentials".path}"
+        "uid=${username}"    # files belong to you, not root
+        "gid=users"
+        "nofail"
+        "x-systemd.automount"
+        "noauto"
+        "x-systemd.idle-timeout=600"
       ];
     };
   };

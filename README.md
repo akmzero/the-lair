@@ -56,7 +56,7 @@ home/                      your user setup (Home Manager), shared by every lapto
   packages.nix               your apps
 
 keys/                      public SSH keys (see keys/README.md)
-secrets/                   encrypted secrets (network.yaml: home Wi-Fi names)
+secrets/                   encrypted secrets (network.yaml: home Wi-Fi names, smb.yaml: NAS login)
 .sops.yaml                 which laptops can decrypt secrets/
 ```
 
